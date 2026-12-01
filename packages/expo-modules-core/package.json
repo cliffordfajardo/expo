@@ -47,6 +47,14 @@
       "expo-source": "./src/types.ts",
       "default": "./build/types.js"
     },
+    "./internal/headless": {
+      "types": {
+        "expo-source": "./src/internal/headless.ts",
+        "default": "./build/internal/headless.d.ts"
+      },
+      "expo-source": "./src/internal/headless.ts",
+      "default": "./build/internal/headless.js"
+    },
     "./src/polyfill/dangerous-internal": {
       "types": {
         "expo-source": "./src/polyfill/dangerous-internal.ts",

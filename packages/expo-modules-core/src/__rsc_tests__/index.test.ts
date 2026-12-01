@@ -23,3 +23,15 @@ it('has platform defined', () => {
   expect(errorSpy).not.toHaveBeenCalled();
   expect(warnSpy).not.toHaveBeenCalled();
 });
+
+it('loads expo-modules-core/internal/headless cleanly', () => {
+  const {
+    CodedError,
+    requireOptionalNativeModule,
+  } = require('expo-modules-core/internal/headless');
+  expect(typeof CodedError).toBe('function');
+  expect(requireOptionalNativeModule('MissingModule')).toBeNull();
+
+  expect(errorSpy).not.toHaveBeenCalled();
+  expect(warnSpy).not.toHaveBeenCalled();
+});
