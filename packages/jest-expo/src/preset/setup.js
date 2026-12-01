@@ -290,7 +290,31 @@ function resolveThroughExpo(request) {
     return request;
   }
 }
+
+function resolveOptionalThroughExpo(request) {
+  let searchPaths;
+  try {
+    searchPaths = [path.dirname(require.resolve('expo/package.json'))];
+  } catch {
+    searchPaths = undefined;
+  }
+
+  try {
+    return searchPaths
+      ? require.resolve(request, { paths: searchPaths })
+      : require.resolve(request);
+  } catch (error) {
+    if (error?.code === 'MODULE_NOT_FOUND' || error?.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED') {
+      return null;
+    }
+    throw error;
+  }
+}
+
 const expoModulesCorePath = resolveThroughExpo('expo-modules-core');
+const expoModulesCoreHeadlessPath = resolveOptionalThroughExpo(
+  'expo-modules-core/internal/headless'
+);
 
 jest.doMock(expoModulesCorePath, () => {
   const ExpoModulesCore = jest.requireActual(expoModulesCorePath);
@@ -389,6 +413,21 @@ jest.doMock(expoModulesCorePath, () => {
     },
   };
 });
+
+if (expoModulesCoreHeadlessPath) {
+  jest.doMock(expoModulesCoreHeadlessPath, () => {
+    const ExpoModulesCoreMock = jest.requireMock(expoModulesCorePath);
+    return Object.defineProperty(
+      {
+        CodedError: ExpoModulesCoreMock.CodedError,
+        requireNativeModule: ExpoModulesCoreMock.requireNativeModule,
+        requireOptionalNativeModule: ExpoModulesCoreMock.requireOptionalNativeModule,
+      },
+      '__esModule',
+      { value: true }
+    );
+  });
+}
 
 // Installs web implementations of the global.expo object for all platforms to polyfill APIs that are normally installed through JSI.
 require(
